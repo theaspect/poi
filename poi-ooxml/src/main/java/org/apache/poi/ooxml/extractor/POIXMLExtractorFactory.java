@@ -28,7 +28,6 @@ import java.util.List;
 import org.apache.poi.extractor.ExtractorFactory;
 import org.apache.poi.extractor.ExtractorProvider;
 import org.apache.poi.extractor.POITextExtractor;
-import org.apache.poi.hssf.record.crypto.Biff8EncryptionKey;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.openxml4j.opc.OPCPackage;
@@ -36,6 +35,7 @@ import org.apache.poi.openxml4j.opc.PackageAccess;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.openxml4j.opc.PackageRelationshipCollection;
 import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
+import org.apache.poi.poifs.crypt.CurrentUserPassword;
 import org.apache.poi.poifs.crypt.Decryptor;
 import org.apache.poi.poifs.crypt.EncryptionInfo;
 import org.apache.poi.poifs.filesystem.DirectoryNode;
@@ -276,7 +276,7 @@ public final class POIXMLExtractorFactory implements ExtractorProvider {
     }
 
     public POITextExtractor create(POIFSFileSystem fs) throws IOException {
-        return create(fs.getRoot(), Biff8EncryptionKey.getCurrentUserPassword());
+        return create(fs.getRoot(), CurrentUserPassword.get());
     }
 
     @Override

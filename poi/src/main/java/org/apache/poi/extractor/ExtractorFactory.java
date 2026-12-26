@@ -16,7 +16,6 @@
 ==================================================================== */
 package org.apache.poi.extractor;
 
-import static org.apache.poi.hssf.record.crypto.Biff8EncryptionKey.getCurrentUserPassword;
 import static org.apache.poi.poifs.crypt.Decryptor.DEFAULT_POIFS_ENTRY;
 
 import java.io.File;
@@ -25,12 +24,11 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ServiceLoader;
-import java.util.stream.StreamSupport;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
 import org.apache.poi.EmptyFileException;
-import org.apache.poi.hssf.extractor.ExcelExtractor;
+import org.apache.poi.poifs.crypt.CurrentUserPassword;
 import org.apache.poi.poifs.crypt.Decryptor;
 import org.apache.poi.poifs.filesystem.DirectoryEntry;
 import org.apache.poi.poifs.filesystem.DirectoryNode;
@@ -181,7 +179,7 @@ public final class ExtractorFactory {
      * @throws IOException If reading the file-data fails
      */
     public static POITextExtractor createExtractor(POIFSFileSystem fs) throws IOException {
-        return createExtractor(fs, getCurrentUserPassword());
+        return createExtractor(fs, CurrentUserPassword.get());
     }
 
     /**
@@ -205,7 +203,7 @@ public final class ExtractorFactory {
      * @throws EmptyFileException If the given file is empty
      */
     public static POITextExtractor createExtractor(InputStream input) throws IOException {
-        return createExtractor(input, getCurrentUserPassword());
+        return createExtractor(input, CurrentUserPassword.get());
     }
 
     /**
@@ -251,7 +249,7 @@ public final class ExtractorFactory {
      * @throws EmptyFileException If the given file is empty
      */
     public static POITextExtractor createExtractor(File file) throws IOException {
-        return createExtractor(file, getCurrentUserPassword());
+        return createExtractor(file, CurrentUserPassword.get());
     }
 
     /**
@@ -307,7 +305,7 @@ public final class ExtractorFactory {
      * @throws IllegalArgumentException If creating the Extractor fails
      */
     public static POITextExtractor createExtractor(DirectoryNode root) throws IOException {
-        return createExtractor(root, getCurrentUserPassword());
+        return createExtractor(root, CurrentUserPassword.get());
     }
 
     /**
@@ -367,18 +365,9 @@ public final class ExtractorFactory {
             throw new IllegalStateException("The extractor didn't know which POIFS it came from!");
         }
 
-        if(ext instanceof ExcelExtractor) {
-            // These are in MBD... under the root
-            StreamSupport.stream(root.spliterator(), false)
-                .filter(entry -> entry.getName().startsWith("MBD"))
-                .forEach(dirs::add);
-        } else {
-            for (ExtractorProvider prov : Singleton.INSTANCE.provider) {
-                if (prov.accepts(FileMagic.OLE2)) {
-                    prov.identifyEmbeddedResources(ext, dirs, nonPOIFS);
-                    break;
-                }
-            }
+        ExtractorProvider prov = embeddedResourcesProvider(ext);
+        if (prov != null) {
+            prov.identifyEmbeddedResources(ext, dirs, nonPOIFS);
         }
 
         // Create the extractors
@@ -401,6 +390,24 @@ public final class ExtractorFactory {
             }
         }
         return textExtractors.toArray(new POITextExtractor[0]);
+    }
+
+    /**
+     * The provider owning the extractor's format (e.g. HSSF's for its ExcelExtractor), else the first
+     * provider accepting OLE2, else null.
+     */
+    private static ExtractorProvider embeddedResourcesProvider(POIOLE2TextExtractor ext) {
+        for (ExtractorProvider prov : Singleton.INSTANCE.provider) {
+            if (prov.ownsEmbeddedResources(ext)) {
+                return prov;
+            }
+        }
+        for (ExtractorProvider prov : Singleton.INSTANCE.provider) {
+            if (prov.accepts(FileMagic.OLE2)) {
+                return prov;
+            }
+        }
+        return null;
     }
 
     private static POITextExtractor wp(FileMagic fm, ProviderMethod fun) throws IOException {

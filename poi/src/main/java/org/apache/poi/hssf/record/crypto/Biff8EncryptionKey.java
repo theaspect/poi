@@ -17,19 +17,18 @@
 package org.apache.poi.hssf.record.crypto;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.util.ThreadLocalUtil;
+import org.apache.poi.poifs.crypt.CurrentUserPassword;
 
+/**
+ * The BIFF8 encryption/decryption password for the current thread.  This has been done
+ * using a {@link ThreadLocal} in order to avoid further overloading the various public APIs
+ * (e.g. {@link HSSFWorkbook}) that need this functionality.
+ * <p>
+ *     Since 6.1.0 the value is stored in {@link CurrentUserPassword}, which the format-independent
+ *     code (e.g. the extractor factories) reads; these methods delegate to it.
+ * </p>
+ */
 public final class Biff8EncryptionKey {
-    /**
-     * Stores the BIFF8 encryption/decryption password for the current thread.  This has been done
-     * using a {@link ThreadLocal} in order to avoid further overloading the various public APIs
-     * (e.g. {@link HSSFWorkbook}) that need this functionality.
-     */
-    private static final ThreadLocal<String> _userPasswordTLS = new ThreadLocal<>();
-    static {
-        // allow to clear all thread-locals via ThreadLocalUtil
-        ThreadLocalUtil.registerCleaner(_userPasswordTLS::remove);
-    }
 
     /**
      * Sets the BIFF8 encryption/decryption password for the current thread.
@@ -52,11 +51,7 @@ public final class Biff8EncryptionKey {
      * @param password pass <code>null</code> to clear user password (and use default)
      */
     public static void setCurrentUserPassword(String password) {
-        if (password == null) {
-            _userPasswordTLS.remove();
-        } else {
-            _userPasswordTLS.set(password);
-        }
+        CurrentUserPassword.set(password);
     }
 
     /**
@@ -64,6 +59,6 @@ public final class Biff8EncryptionKey {
      * <code>null</code> if it is currently unset.
      */
     public static String getCurrentUserPassword() {
-        return _userPasswordTLS.get();
+        return CurrentUserPassword.get();
     }
 }

@@ -77,4 +77,22 @@ public interface ExtractorProvider {
         throw new IllegalArgumentException("Error checking for Scratchpad embedded resources");
     }
 
+    /**
+     * Does this provider own the given extractor's format, so that it identifies the extractor's
+     * embedded resources itself?
+     * <p>
+     * {@link ExtractorFactory#getEmbeddedDocsTextExtractors(POIOLE2TextExtractor)} asks the first
+     * provider that owns the extractor; when none does, it asks the first provider accepting
+     * {@link FileMagic#OLE2}.
+     *
+     * @param ext the extractor holding the directory to start parsing
+     * @return true if {@link #identifyEmbeddedResources(POIOLE2TextExtractor, List, List)} of this
+     *      provider is to be used for {@code ext}; false (the default) otherwise
+     *
+     * @since 6.1.0
+     */
+    default boolean ownsEmbeddedResources(POIOLE2TextExtractor ext) {
+        return false;
+    }
+
 }

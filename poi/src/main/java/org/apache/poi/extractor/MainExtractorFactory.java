@@ -22,13 +22,17 @@ import static org.apache.poi.hssf.model.InternalWorkbook.WORKBOOK_DIR_ENTRY_NAME
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
+import java.util.stream.StreamSupport;
 
 import org.apache.poi.hssf.extractor.EventBasedExcelExtractor;
 import org.apache.poi.hssf.extractor.ExcelExtractor;
 import org.apache.poi.hssf.extractor.OldExcelExtractor;
 import org.apache.poi.hssf.model.InternalWorkbook;
 import org.apache.poi.hssf.record.crypto.Biff8EncryptionKey;
+import org.apache.poi.poifs.filesystem.DirectoryEntry;
 import org.apache.poi.poifs.filesystem.DirectoryNode;
+import org.apache.poi.poifs.filesystem.Entry;
 import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.util.IOUtils;
@@ -104,5 +108,37 @@ public class MainExtractorFactory implements ExtractorProvider {
         }
 
         return null;
+    }
+
+    /**
+     * Owns the embedded resources of an {@link ExcelExtractor} (not of an {@link EventBasedExcelExtractor}).
+     *
+     * @since 6.1.0
+     */
+    @Override
+    public boolean ownsEmbeddedResources(POIOLE2TextExtractor ext) {
+        return ext instanceof ExcelExtractor;
+    }
+
+    /**
+     * For an {@link ExcelExtractor}, adds the "MBD..." entries under the root (the embedded documents)
+     * to {@code dirs}. Any other extractor isn't supported (see {@link ExtractorProvider}).
+     *
+     * @since 6.1.0
+     */
+    @Override
+    public void identifyEmbeddedResources(POIOLE2TextExtractor ext, List<Entry> dirs, List<InputStream> nonPOIFS) throws IOException {
+        if (!(ext instanceof ExcelExtractor)) {
+            ExtractorProvider.super.identifyEmbeddedResources(ext, dirs, nonPOIFS);
+            return;
+        }
+        DirectoryEntry root = ext.getRoot();
+        if (root == null) {
+            throw new IllegalStateException("The extractor didn't know which POIFS it came from!");
+        }
+        // These are in MBD... under the root
+        StreamSupport.stream(root.spliterator(), false)
+            .filter(entry -> entry.getName().startsWith("MBD"))
+            .forEach(dirs::add);
     }
 }
