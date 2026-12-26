@@ -29,15 +29,19 @@ dependencies {
     compileOnly project(path: ':poi-ooxml', configuration: 'archives')
     compileOnly project(path: ':poi-ooxml-full', configuration: 'archives')
 
+    // the hwmf examples (ROP2Table, ROP3Table) use poi-metafile directly
     if (NO_SCRATCHPAD) {
+        compileOnly project(path: ':poi-metafile', configuration: 'archives')
         compileOnly project(path: ':poi-scratchpad', configuration: 'archives')
     } else {
+        implementation project(path: ':poi-metafile', configuration: 'archives')
         implementation project(path: ':poi-scratchpad', configuration: 'archives')
     }
 
     testImplementation(project(path: ':poi-ooxml', configuration: 'tests')) {
         if (NO_SCRATCHPAD) {
             exclude group: 'org.apache.poi', module: 'poi-scratchpad'
+            exclude group: 'org.apache.poi', module: 'poi-metafile'
         }
     }
     testImplementation project(path: ':poi', configuration: 'tests')
@@ -47,7 +51,7 @@ final String MODULE_NAME = 'org.apache.poi.examples'
 final Pattern MODULE_REGEX = ~'\\.jar$'
 final List MODULE_COMPILE_PATH = sourceSets.main.compileClasspath.findAll{ it.path =~ MODULE_REGEX }.collect{ it.parent }.unique()
 
-registerModuleInfoCompile(name: 'compileModuleInfo', dependsOn: ['compileJava', ':poi-ooxml:jar', ':poi-scratchpad:jar'],
+registerModuleInfoCompile(name: 'compileModuleInfo', dependsOn: ['compileJava', ':poi-ooxml:jar', ':poi-metafile:jar', ':poi-scratchpad:jar'],
     src: JPMS_SRC, out: JPMS_OUT, module: MODULE_NAME,
     patch: sourceSets.main.output.classesDirs,
     modulePath: MODULE_COMPILE_PATH)

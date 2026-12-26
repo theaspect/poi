@@ -19,6 +19,7 @@ module org.apache.poi.examples {
 
     requires transitive org.apache.poi.ooxml;
     requires static org.apache.poi.scratchpad;
+    requires static org.apache.poi.metafile;
     requires java.xml;
 
     exports org.apache.poi.examples.crypt;

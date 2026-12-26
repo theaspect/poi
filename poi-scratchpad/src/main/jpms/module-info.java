@@ -17,6 +17,7 @@
 
 module org.apache.poi.scratchpad {
     requires transitive org.apache.poi.poi;
+    requires transitive org.apache.poi.metafile;
     requires java.desktop;
     requires commons.math3;
     requires org.apache.commons.io;
@@ -28,7 +29,6 @@ module org.apache.poi.scratchpad {
 
     provides org.apache.poi.extractor.ExtractorProvider with org.apache.poi.extractor.ole2.OLE2ScratchpadExtractorFactory;
     provides org.apache.poi.sl.usermodel.SlideShowProvider with org.apache.poi.hslf.usermodel.HSLFSlideShowFactory;
-    provides org.apache.poi.sl.draw.ImageRenderer with org.apache.poi.hwmf.draw.HwmfImageRenderer, org.apache.poi.hemf.draw.HemfImageRenderer;
 
     exports org.apache.poi.hmef;
     exports org.apache.poi.hmef.dev;
@@ -50,10 +50,6 @@ module org.apache.poi.scratchpad {
     exports org.apache.poi.hwpf.model;
     exports org.apache.poi.hwpf.model.io;
     exports org.apache.poi.hwpf.model.types;
-    // exports org.apache.poi.hwmf;
-    exports org.apache.poi.hwmf.record;
-    exports org.apache.poi.hwmf.draw;
-    exports org.apache.poi.hwmf.usermodel;
     // exports org.apache.poi.extractor;
     exports org.apache.poi.extractor.ole2;
     exports org.apache.poi.hpbf;
@@ -80,10 +76,4 @@ module org.apache.poi.scratchpad {
     exports org.apache.poi.hsmf.extractor;
     exports org.apache.poi.hsmf.exceptions;
     exports org.apache.poi.hsmf.parsers;
-    // exports org.apache.poi.hemf;
-    // exports org.apache.poi.hemf.record;
-    exports org.apache.poi.hemf.record.emf;
-    exports org.apache.poi.hemf.record.emfplus;
-    exports org.apache.poi.hemf.draw;
-    exports org.apache.poi.hemf.usermodel;
 }

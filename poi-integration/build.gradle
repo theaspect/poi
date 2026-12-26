@@ -59,11 +59,13 @@ dependencies {
     testImplementation(project(':poi-examples')) {
         if (NO_SCRATCHPAD) {
             exclude group: 'org.apache.poi', module: 'poi-scratchpad'
+            exclude group: 'org.apache.poi', module: 'poi-metafile'
         }
     }
     testImplementation(project(path:':poi-examples', configuration:'archives')) {
         if (NO_SCRATCHPAD) {
             exclude group: 'org.apache.poi', module: 'poi-scratchpad'
+            exclude group: 'org.apache.poi', module: 'poi-metafile'
         }
     }
     testImplementation project(path:':poi', configuration:'tests')
@@ -90,7 +92,7 @@ final String OOXML_LITE_REPORT = '../src/resources/ooxml-lite-report'
 final String OOXML_LITE_INCLUDES = "^(com/microsoft/schemas|org/(etsi|openxmlformats|w3/)|org/apache/poi/schemas)"
 
 registerModuleInfoCompile(name: 'compileTestModuleInfo',
-    dependsOn: ['compileTestJava', ':poi-ooxml:testJar', ':poi-scratchpad:testJar', ':poi-examples:jar'],
+    dependsOn: ['compileTestJava', ':poi-ooxml:testJar', ':poi-metafile:jar', ':poi-scratchpad:testJar', ':poi-examples:jar'],
     src: TEST_JPMS_SRC, out: TEST_JPMS_OUT, module: MODULE_NAME,
     patch: sourceSets.main.output.classesDirs + sourceSets.test.output.classesDirs,
     modulePath: MODULE_COMPILE_PATH)
@@ -158,8 +160,8 @@ test {
         if (NO_SCRATCHPAD) {
             systemProperty 'scratchpad.ignore', 'true'
         } else {
-            // org.apache.poi.stress only has a static (optional) dependency on scratchpad,
-            // so it has to be added to the module graph explicitly
+            // org.apache.poi.stress only has a static (optional) dependency on scratchpad (and on metafile,
+            // which scratchpad requires transitively), so it has to be added to the module graph explicitly
             jvmArgs += ['--add-modules', 'org.apache.poi.scratchpad']
         }
     }

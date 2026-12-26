@@ -121,6 +121,15 @@ under the License.
     <property name="main.version.template" location="poi/src/main/version/Version.java.template"/>
     <property name="main.version.java" location="${main.output.gen-sources.dir}/org/apache/poi/Version.java"/>
 
+    <!-- Metafile (WMF/EMF): -->
+    <property name="metafile.resources.main" value="poi-metafile/src/main/resources"/>
+    <property name="metafile.src" location="poi-metafile/src/main/java"/>
+    <property name="metafile.src.test" location="poi-metafile/src/test/java"/>
+    <property name="metafile.reports.test" location="poi-metafile/build/test-results"/>
+    <property name="metafile.output.dir" location="poi-metafile/build/classes/ant/java"/>
+    <property name="metafile.output.test.dir" location="poi-metafile/build/test-classes"/>
+    <property name="metafile.testokfile" location="poi-metafile/build/testokfile.txt"/>
+
     <!-- Scratchpad: -->
     <property name="scratchpad.resources.main" value="poi-scratchpad/src/main/resources"/>
     <property name="scratchpad.src" location="poi-scratchpad/src/main/java"/>
@@ -447,9 +456,15 @@ under the License.
         <pathelement location="${main.commons-logging.jar}"/>
     </path>
 
+    <path id="metafile.classpath">
+        <path refid="main.classpath"/>
+        <pathelement location="${main.output.dir}"/>
+    </path>
+
     <path id="scratchpad.classpath">
         <path refid="main.classpath"/>
         <pathelement location="${main.output.dir}"/>
+        <pathelement location="${metafile.output.dir}"/>
     </path>
 
     <path id="ooxml.xmlsec.classpath">
@@ -476,6 +491,7 @@ under the License.
         <!--path refid="ooxml.xmlsec.classpath"/-->
         <!-- Used only for ExtractorFactory, see #57963 -->
         <pathelement location="${scratchpad.output.dir}" unless:true="${scratchpad.ignore}"/>
+        <pathelement location="${metafile.output.dir}" unless:true="${scratchpad.ignore}"/>
     </path>
 
     <path id="batik.classpath">
@@ -541,6 +557,7 @@ under the License.
     <path id="examples.classpath">
         <path refid="main.classpath"/>
         <pathelement location="${main.output.dir}"/>
+        <pathelement location="${metafile.output.dir}" unless:true="${scratchpad.ignore}"/>
         <pathelement location="${scratchpad.output.dir}" unless:true="${scratchpad.ignore}"/>
     </path>
 
@@ -552,6 +569,7 @@ under the License.
 
     <path id="javadoc.classpath">
         <path refid="main.classpath"/>
+        <path refid="metafile.classpath"/>
         <path refid="scratchpad.classpath"/>
         <path refid="ooxml.classpath"/>
         <path refid="ooxml.xmlsec.classpath"/>
@@ -575,8 +593,8 @@ under the License.
   Timestamp ${DSTAMP}
   The main targets of interest are:
     - clean       Erase all build work products (ie. everything in the build directory)
-    - compile     Compile all files from main, ooxml and scratchpad
-    - test        Run all unit tests from main, ooxml and scratchpad
+    - compile     Compile all files from main, ooxml, metafile and scratchpad
+    - test        Run all unit tests from main, ooxml, metafile and scratchpad
     - jar         Produce jar files
     - assemble    Produce the zipped distribution files
     - site        Generate all documentation (Requires Apache Forrest)
@@ -593,6 +611,9 @@ under the License.
         <mkdir dir="${main.output.dir}"/>
         <mkdir dir="${main.output.test.dir}"/>
         <mkdir dir="${main.reports.test}"/>
+        <mkdir dir="${metafile.output.dir}"/>
+        <mkdir dir="${metafile.output.test.dir}"/>
+        <mkdir dir="${metafile.reports.test}"/>
         <mkdir dir="${scratchpad.output.dir}"/>
         <mkdir dir="${scratchpad.output.test.dir}"/>
         <mkdir dir="${scratchpad.reports.test}"/>
@@ -634,6 +655,7 @@ under the License.
         <delete dir="poi-ooxml-full/build"/>
         <delete dir="poi-ooxml-lite/build"/>
         <delete dir="poi-ooxml-lite-agent/build"/>
+        <delete dir="poi-metafile/build"/>
         <delete dir="poi-scratchpad/build"/>
     </target>
 
@@ -1060,7 +1082,7 @@ under the License.
     </target>
 
     <target name="compile" depends="init, compile-main, compile-ooxml,
-            compile-scratchpad, compile-examples, compile-excelant"
+            compile-metafile, compile-scratchpad, compile-examples, compile-excelant"
             description="Compiles the POI main classes, scratchpad and examples"/>
 
     <macrodef name="compile-jar">
@@ -1250,12 +1272,28 @@ under the License.
         </compile-jar>
     </target>
 
-    <target name="compile-scratchpad" depends="compile-main">
+    <target name="compile-metafile" depends="compile-main">
+        <compile-jar module="poi-metafile"
+             java="${metafile.src}" classes="${metafile.output.dir}"
+             test="${metafile.src.test}" test-classes="${metafile.output.test.dir}">
+            <lib>
+                <pathelement path="build/dist/maven/poi-tests"/>
+                <pathelement path="lib/main"/>
+                <pathelement path="lib/main-tests"/>
+            </lib>
+            <resources>
+                <fileset dir="${metafile.resources.main}"/>
+            </resources>
+        </compile-jar>
+    </target>
+
+    <target name="compile-scratchpad" depends="compile-main,compile-metafile">
         <compile-jar module="poi-scratchpad"
              java="${scratchpad.src}" classes="${scratchpad.output.dir}"
              test="${scratchpad.src.test}" test-classes="${scratchpad.output.test.dir}">
             <lib>
                 <pathelement path="build/dist/maven/poi-tests"/>
+                <pathelement path="build/dist/maven/poi-metafile-tests"/>
                 <pathelement path="lib/main"/>
                 <pathelement path="lib/main-tests"/>
             </lib>
@@ -1274,6 +1312,7 @@ under the License.
             <lib>
                 <pathelement path="build/dist/maven/poi-ooxml-full"/>
                 <pathelement path="build/dist/maven/poi-tests"/>
+                <pathelement path="build/dist/maven/poi-metafile-tests"/>
                 <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
                 <pathelement path="build/dist/maven/poi-ooxml-tests"/>
                 <pathelement path="lib/main"/>
@@ -1291,6 +1330,7 @@ under the License.
              test="${ooxml.src.test}" test-classes="${ooxml.output.test.dir}">
             <lib>
                 <pathelement path="build/dist/maven/poi-tests"/>
+                <pathelement path="build/dist/maven/poi-metafile-tests"/>
                 <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
                 <pathelement path="build/dist/maven/poi-ooxml-full"/>
                 <pathelement path="lib/main"/>
@@ -1485,6 +1525,7 @@ under the License.
         description="run ooxml tests with poi-ooxml-lite">
         <path id="restest.modules">
             <pathelement path="build/dist/maven/poi-tests"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
             <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-lite"/>
@@ -1517,6 +1558,7 @@ under the License.
             test="${excelant.src.test}" test-classes="${excelant.output.test.dir}">
             <lib>
                 <pathelement path="build/dist/maven/poi-tests"/>
+                <pathelement path="build/dist/maven/poi-metafile-tests"/>
                 <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
                 <pathelement path="build/dist/maven/poi-ooxml-tests"/>
                 <pathelement path="build/dist/maven/poi-ooxml-full"/>
@@ -1531,7 +1573,7 @@ under the License.
         </compile-jar>
     </target>
 
-    <target name="compile-integration" depends="compile-scratchpad, compile-main, compile-ooxml, compile-examples">
+    <target name="compile-integration" depends="compile-metafile, compile-scratchpad, compile-main, compile-ooxml, compile-examples">
         <javac release="17"
                target="${jdk.version.class}"
                source="${jdk.version.source}"
@@ -1550,6 +1592,7 @@ under the License.
                 <pathelement location="${main.output.test.dir}"/>
                 <pathelement location="${examples.output.dir}"/>
                 <pathelement location="${main.ant.jar}"/>
+                <pathelement location="${metafile.output.dir}"/>
                 <pathelement location="${scratchpad.output.dir}"/>
                 <pathelement location="${integration.resources.test}"/>
             </classpath>
@@ -1569,6 +1612,7 @@ under the License.
                 <pathelement path="build/dist/maven/poi-ooxml-full"/>
                 <pathelement path="build/dist/maven/poi"/>
                 <pathelement path="build/dist/maven/poi-ooxml"/>
+                <pathelement path="build/dist/maven/poi-metafile"/>
                 <pathelement path="build/dist/maven/poi-scratchpad"/>
                 <pathelement path="build/dist/maven/poi-examples"/>
                 <pathelement path="${main.lib}"/>
@@ -1630,15 +1674,16 @@ under the License.
     </target>
 
     <!-- Section: test (execute junit tests on test suites) -->
-    <target name="test" depends="compile,jacocotask,test-main,test-scratchpad,test-ooxml,test-excelant"
-            description="Tests main, scratchpad and ooxml"/>
+    <target name="test" depends="compile,jacocotask,test-main,test-metafile,test-scratchpad,test-ooxml,test-excelant"
+            description="Tests main, metafile, scratchpad and ooxml"/>
     <target name="test-all" depends="test,test-integration,test-ooxml-lite,testcoveragereport"
-            description="Tests main, scratchpad, ooxml, ooxml-lite, and coveragereport"/>
+            description="Tests main, metafile, scratchpad, ooxml, ooxml-lite, and coveragereport"/>
 
     <target name="testcoveragereport" depends="init,jacocotask" description="create test-report" xmlns:jacoco="antlib:org.jacoco.ant" if="coverage.enabled">
         <delete dir="${coverage.dir}"/>
         <mkdir dir="${coverage.dir}"/>
         <mkdir dir="${main.output.dir}"/>
+        <mkdir dir="${metafile.output.dir}"/>
         <mkdir dir="${scratchpad.output.dir}"/>
         <mkdir dir="${ooxml.output.dir}"/>
         <mkdir dir="${excelant.output.dir}"/>
@@ -1662,6 +1707,14 @@ under the License.
                     </classfiles>
                     <sourcefiles encoding="UTF-8">
                         <fileset dir="${main.src}"/>
+                    </sourcefiles>
+                </group>
+                <group name="Metafile">
+                    <classfiles>
+                        <fileset dir="${metafile.output.dir}"/>
+                    </classfiles>
+                    <sourcefiles encoding="UTF-8">
+                        <fileset dir="${metafile.src}"/>
                     </sourcefiles>
                 </group>
                 <group name="Scratchpad">
@@ -1766,6 +1819,42 @@ under the License.
         <echo file="${main.testokfile}" append="false" message="testok"/>
     </target>
 
+    <!-- Section: test-metafile -->
+    <target name="-test-metafile-check">
+        <uptodate property="metafile.test.notRequired" targetfile="${metafile.testokfile}">
+            <srcfiles dir="${metafile.src}"/>
+            <srcfiles dir="${metafile.src.test}"/>
+        </uptodate>
+    </target>
+
+    <target name="test-metafile" depends="jacocotask,compile-metafile,-test-metafile-check"
+            unless="metafile.test.notRequired"
+            description="test the WMF/EMF metafile classes">
+
+        <path id="test-metafile.modules">
+            <pathelement path="build/dist/maven/poi-tests"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
+            <pathelement path="lib/main"/>
+            <pathelement path="lib/main-tests"/>
+        </path>
+
+        <poiunit failureproperty="metafile.test.failed" heap="512" jacocodest="build/jacoco-metafile.exec"
+                 modulepath-ref="test-metafile.modules" module1="metafile" outputDir="${metafile.reports.test}">
+            <zipfileset src="build/dist/maven/poi-metafile-tests/poi-metafile-${version.id}-tests.jar">
+                <include name="**/${testpattern}.class"/>
+                <exclude name="**/*$*.class"/>
+                <exclude name="**/All*Tests.class"/>
+                <exclude name="**/${testexcludepattern}.class"/>
+            </zipfileset>
+        </poiunit>
+        <delete file="${metafile.testokfile}"/>
+        <antcall target="-test-metafile-write-testfile"/>
+    </target>
+
+    <target name="-test-metafile-write-testfile" unless="metafile.test.failed">
+        <echo file="${metafile.testokfile}" append="false" message="testok"/>
+    </target>
+
     <!-- Section: test-scratchpad -->
     <target name="-test-scratchpad-check">
         <uptodate property="scratchpad.test.notRequired" targetfile="${scratchpad.testokfile}">
@@ -1781,6 +1870,7 @@ under the License.
 
         <path id="test-scratchpad.modules">
             <pathelement path="build/dist/maven/poi-tests"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
             <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
             <pathelement path="lib/main"/>
             <pathelement path="lib/main-tests"/>
@@ -1838,6 +1928,7 @@ under the License.
             <pathelement path="build/dist/maven/poi-ooxml-full"/>
             <pathelement path="build/dist/maven/poi-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-tests"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
             <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
             <pathelement path="lib/main"/>
             <pathelement path="lib/main-tests"/>
@@ -1869,6 +1960,7 @@ under the License.
         <path id="test-integration.modules">
             <pathelement path="build/dist/maven/poi-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml"/>
+            <pathelement path="build/dist/maven/poi-metafile"/>
             <pathelement path="build/dist/maven/poi-scratchpad"/>
             <pathelement path="build/dist/maven/poi-examples"/>
             <pathelement path="build/dist/maven/poi-ooxml-full"/>
@@ -1994,6 +2086,7 @@ under the License.
             <pathelement path="build/dist/maven/poi-ooxml-lite"/>
             <pathelement path="build/dist/maven/poi-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-tests"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
             <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
             <pathelement path="lib/main"/>
             <pathelement path="lib/main-tests"/>
@@ -2031,6 +2124,7 @@ under the License.
             <pathelement path="build/dist/maven/poi-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-tests"/>
             <pathelement path="build/dist/maven/poi-ooxml-lite"/>
+            <pathelement path="build/dist/maven/poi-metafile-tests"/>
             <pathelement path="build/dist/maven/poi-scratchpad-tests"/>
             <pathelement path="build/dist/maven/poi-excelant-tests"/>
         </path>
@@ -2140,6 +2234,9 @@ under the License.
                  maxmemory="384M" additionalparam="-notimestamp" locale="en_US"
                  classpathref="javadoc.classpath">
             <packageset dir="${main.src}" defaultexcludes="yes">
+                <include name="org/apache/poi/**"/>
+            </packageset>
+            <packageset dir="${metafile.src}" defaultexcludes="yes">
                 <include name="org/apache/poi/**"/>
             </packageset>
             <packageset dir="${scratchpad.src}" defaultexcludes="yes">
@@ -2269,6 +2366,8 @@ under the License.
 
         <!-- Build and package the main javadocs -->
         <maven-javadocs src="${main.src}" dest="${jar.name}"/>
+        <!-- Build and package the metafile javadocs -->
+        <maven-javadocs src="${metafile.src}" dest="${jar.name}-metafile"/>
         <!-- Build and package the scratchpad javadocs -->
         <maven-javadocs src="${scratchpad.src}" dest="${jar.name}-scratchpad"/>
         <!-- Build and package the ooxml javadocs -->
@@ -2423,6 +2522,7 @@ under the License.
                 <exclude name="main/xmlschema/org/apache/poi/schemas/*.xsd" />
                 <exclude name="main/xmlschema/org/apache/poi/schemas/*.zip" />
             </fileset>
+            <fileset dir="poi-metafile/src"/>
             <fileset dir="poi-scratchpad/src"/>
 
             <fileset dir="src">
@@ -2499,6 +2599,8 @@ under the License.
             <!-- use the plain test-/classes instead of the dist-zips, otherwise forbidden-apis is soo slow ... -->
             <fileset dir="${main.output.dir}"/>
             <fileset dir="${main.output.test.dir}"/>
+            <fileset dir="${metafile.output.dir}"/>
+            <fileset dir="${metafile.output.test.dir}"/>
             <fileset dir="${scratchpad.output.dir}"/>
             <fileset dir="${scratchpad.output.test.dir}"/>
             <fileset dir="${examples.output.dir}"/>
@@ -2519,6 +2621,7 @@ under the License.
             <!-- sources -->
             <fileset dir="${main.output.dir}"/>
             <fileset dir="${ooxml.output.dir}"/>
+            <fileset dir="${metafile.output.dir}"/>
             <fileset dir="${scratchpad.output.dir}"/>
             <fileset dir="${excelant.output.dir}"/>
         </forbiddenapis>
@@ -2625,6 +2728,7 @@ under the License.
            excludeFilter="src/resources/devtools/findbugs-filters.xml">
             <fileset dir="${dist.dir}/maven">
                 <include name="poi/poi-${version.id}.jar"/>
+                <include name="poi-metafile/poi-metafile-${version.id}.jar"/>
                 <include name="poi-scratchpad/poi-scratchpad-${version.id}.jar"/>
                 <include name="poi-ooxml/poi-ooxml-${version.id}.jar"/>
                 <include name="poi-excelant/poi-excelant-${version.id}.jar"/>
@@ -2687,6 +2791,7 @@ under the License.
             <sourcePath path="poi-excelant/src/main/java" />
             <sourcePath path="poi-examples/src/main/java" />
             <sourcePath path="poi-ooxml/src/main/java" />
+            <sourcePath path="poi-metafile/src/main/java" />
             <sourcePath path="poi-scratchpad/src/main/java" />
         </spotbugs>
 

@@ -141,6 +141,7 @@ Before running this, you should execute the "jar" target in the main build.gradl
                         <include name="**/poi-ooxml-6.*.jar"/>
                         <include name="**/poi-ooxml-lite-6.*.jar"/>
                         <include name="**/poi-scratchpad-6.*.jar"/>
+                        <include name="**/poi-metafile-6.*.jar"/>
                         <exclude name="**/*-javadoc*"/>
                         <exclude name="**/*-sources*"/>
                     </fileset>
@@ -148,7 +149,7 @@ Before running this, you should execute the "jar" target in the main build.gradl
             </sort>
         </pathconvert>
 
-        <echo message="Compiling all examples with the additional scratchpad.jar"/>
+        <echo message="Compiling all examples with the additional scratchpad.jar and metafile.jar"/>
         <javac srcdir="../poi-examples/src/main/java" destdir="${build}"
                target="11" source="11" debug="true"
                encoding="ASCII" fork="yes" includeantruntime="false"

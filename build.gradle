@@ -60,9 +60,9 @@ if (project.hasProperty('enableSonar')) {
 
 boolean isCIBuild = false
 
-// the modules that are published to Maven repositories (the same set as the 5.5.1 release)
+// the modules that are published to Maven repositories (the same set as the 5.5.1 release, plus poi-metafile)
 ext.publishedModules = ['poi', 'poi-ooxml', 'poi-ooxml-full', 'poi-ooxml-lite', 'poi-scratchpad',
-                        'poi-excelant', 'poi-examples']
+                        'poi-excelant', 'poi-examples', 'poi-metafile']
 String dateSuffix = new Date().format('yyyyMMdd')
 
 // For help converting an Ant build to a Gradle build, see
@@ -707,7 +707,7 @@ subprojects {
 
 // initial try to provide a combined JavaDoc, grouping is still missing here, though!
 tasks.register('allJavaDoc', Javadoc) {
-    var prj = [project(':poi'), project(':poi-excelant'), project(':poi-ooxml'), project(':poi-scratchpad')]
+    var prj = [project(':poi'), project(':poi-excelant'), project(':poi-ooxml'), project(':poi-metafile'), project(':poi-scratchpad')]
     source prj.collect { it.sourceSets.main.allJava }
 
     // for possible settings see https://docs.gradle.org/current/dsl/org.gradle.api.tasks.javadoc.Javadoc.html
@@ -765,6 +765,7 @@ rat {
         "poi-ooxml-lite/**",
         "poi-ooxml-lite-agent/**",
         "osgi/**",
+        "poi-metafile/**",
         "poi-scratchpad/**",
         "src/**",
     //    "sonar/**",
@@ -961,6 +962,8 @@ var srcDep = [
     ':poi-ooxml-lite-agent:compileModuleInfo',
     ':poi-ooxml:compileModuleInfo',
     ':poi-ooxml:compileTestModuleInfo',
+    ':poi-metafile:compileModuleInfo',
+    ':poi-metafile:compileTestModuleInfo',
     ':poi-scratchpad:compileModuleInfo',
     ':poi-scratchpad:compileTestModuleInfo',
     ':poi-excelant:compileModuleInfo',

@@ -17,6 +17,7 @@
 
 module org.apache.poi.scratchpad {
     requires transitive org.apache.poi.poi;
+    requires transitive org.apache.poi.metafile;
     requires java.desktop;
     requires commons.math3;
     requires org.apache.commons.io;
@@ -28,7 +29,6 @@ module org.apache.poi.scratchpad {
 
     provides org.apache.poi.extractor.ExtractorProvider with org.apache.poi.extractor.ole2.OLE2ScratchpadExtractorFactory;
     provides org.apache.poi.sl.usermodel.SlideShowProvider with org.apache.poi.hslf.usermodel.HSLFSlideShowFactory;
-    provides org.apache.poi.sl.draw.ImageRenderer with org.apache.poi.hwmf.draw.HwmfImageRenderer, org.apache.poi.hemf.draw.HemfImageRenderer;
 
     exports org.apache.poi.hmef;
     exports org.apache.poi.hmef.dev;
@@ -50,9 +50,6 @@ module org.apache.poi.scratchpad {
     exports org.apache.poi.hwpf.model;
     exports org.apache.poi.hwpf.model.io;
     exports org.apache.poi.hwpf.model.types;
-    exports org.apache.poi.hwmf.record;
-    exports org.apache.poi.hwmf.draw;
-    exports org.apache.poi.hwmf.usermodel;
     exports org.apache.poi.extractor.ole2;
     exports org.apache.poi.hpbf;
     exports org.apache.poi.hpbf.dev;
@@ -75,10 +72,6 @@ module org.apache.poi.scratchpad {
     exports org.apache.poi.hsmf.extractor;
     exports org.apache.poi.hsmf.exceptions;
     exports org.apache.poi.hsmf.parsers;
-    exports org.apache.poi.hemf.record.emf;
-    exports org.apache.poi.hemf.record.emfplus;
-    exports org.apache.poi.hemf.draw;
-    exports org.apache.poi.hemf.usermodel;
 
 
     // test specific exports
@@ -86,9 +79,7 @@ module org.apache.poi.scratchpad {
     requires org.junit.jupiter.params;
     requires org.mockito;
 
-    exports org.apache.poi.hemf.hemfplus.extractor to org.junit.platform.commons;
     exports org.apache.poi.hslf to org.junit.platform.commons;
-    exports org.apache.poi.hwmf to org.junit.platform.commons;
     exports org.apache.poi.hwpf.util to org.junit.platform.commons;
 
     opens org.apache.poi.hwpf.model to org.mockito, org.junit.platform.commons;
@@ -113,10 +104,6 @@ module org.apache.poi.scratchpad {
     opens org.apache.poi.hwpf.usermodel to org.junit.platform.commons;
     opens org.apache.poi.hwpf.model.io to org.junit.platform.commons;
     opens org.apache.poi.hwpf.util to org.junit.platform.commons;
-    opens org.apache.poi.hwmf to org.junit.platform.commons;
-    opens org.apache.poi.hwmf.record to org.junit.platform.commons;
-    opens org.apache.poi.hwmf.draw to org.junit.platform.commons;
-    opens org.apache.poi.hwmf.usermodel to org.junit.platform.commons;
     opens org.apache.poi.extractor.ole2 to org.junit.platform.commons;
     opens org.apache.poi.hpbf to org.junit.platform.commons;
     opens org.apache.poi.hpbf.dev to org.junit.platform.commons;
@@ -140,10 +127,5 @@ module org.apache.poi.scratchpad {
     opens org.apache.poi.hsmf.extractor to org.junit.platform.commons;
     opens org.apache.poi.hsmf.exceptions to org.junit.platform.commons;
     opens org.apache.poi.hsmf.parsers to org.junit.platform.commons;
-    opens org.apache.poi.hemf.record.emf to org.junit.platform.commons;
-    opens org.apache.poi.hemf.record.emfplus to org.junit.platform.commons;
-    opens org.apache.poi.hemf.hemfplus.extractor to org.junit.platform.commons;
-    opens org.apache.poi.hemf.draw to org.junit.platform.commons;
-    opens org.apache.poi.hemf.usermodel to org.junit.platform.commons;
 
 }

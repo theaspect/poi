@@ -1,0 +1,137 @@
+import java.util.regex.Pattern
+
+/* ====================================================================
+   Licensed to the Apache Software Foundation (ASF) under one or more
+   contributor license agreements.  See the NOTICE file distributed with
+   this work for additional information regarding copyright ownership.
+   The ASF licenses this file to You under the Apache License, Version 2.0
+   (the "License"); you may not use this file except in compliance with
+   the License.  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+==================================================================== */
+
+// WMF (HWMF) and EMF/EMF+ (HEMF) metafile support: parsing and rendering via the
+// org.apache.poi.sl.draw.ImageRenderer service. It depends on the poi core only, so it can be
+// used without the rest of the scratchpad, e.g. for rendering EMF/WMF images in .pptx/.xlsx files.
+// poi-scratchpad depends on it, so existing users of the scratchpad still get these classes.
+
+configurations {
+    tests
+    javadocs
+}
+
+sourceSets {
+    main {
+        output.dir(JPMS_OUT, builtBy: 'compileModuleInfo')
+    }
+    test {
+        output.dir(TEST_JPMS_OUT, builtBy: 'compileTestModuleInfo')
+    }
+}
+
+dependencies {
+    api project(':poi')
+    api project(path:':poi', configuration: 'archives')
+    api "org.apache.commons:commons-math3:${commonsMathVersion}"
+    api "commons-io:commons-io:${commonsIoVersion}"
+
+    testImplementation project(path: ':poi', configuration: 'tests')
+    testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
+    testRuntimeOnly "org.apiguardian:apiguardian-api:${apiGuardianVersion}"
+    testRuntimeOnly "org.jspecify:jspecify:${jspecifyVersion}"
+
+    javadocs project(':poi')
+}
+
+final MODULE_NAME = 'org.apache.poi.metafile'
+final Pattern MODULE_NOT_REGEX = ~'(poi[/\\\\][^/\\\\]+$|batik-script)'
+final Pattern MODULE_REGEX = ~'\\.jar$'
+final List MAIN_MODULE_PATH = sourceSets.main.runtimeClasspath.findAll{ it.path =~ MODULE_REGEX }.collect{ it.parent }.unique()
+final List TEST_MODULE_PATH = sourceSets.test.runtimeClasspath.findAll{ it.path =~ MODULE_REGEX && !(it.path =~ MODULE_NOT_REGEX) }.collect{ it.parent }.unique()
+
+registerModuleInfoCompile(name: 'compileModuleInfo', dependsOn: ['compileJava', ':poi:jar'],
+    src: JPMS_SRC, out: JPMS_OUT, module: MODULE_NAME,
+    patch: sourceSets.main.output.classesDirs,
+    modulePath: MAIN_MODULE_PATH)
+
+registerModuleInfoCompile(name: 'compileTestModuleInfo', dependsOn: ['compileTestJava', ':poi:jar'],
+    src: TEST_JPMS_SRC, out: TEST_JPMS_OUT, module: MODULE_NAME,
+    patch: sourceSets.main.output.classesDirs + sourceSets.test.output.classesDirs,
+    modulePath: TEST_MODULE_PATH)
+
+
+jar {
+    destinationDirectory = file("../build/dist/maven/${base.archivesName.get()}")
+}
+
+// Create a separate jar for test-code to depend on it in other projects
+// See http://stackoverflow.com/questions/5144325/gradle-test-dependency
+task testJar(type: Jar, dependsOn: testClasses) {
+    destinationDirectory = file("../build/dist/maven/${base.archivesName.get()}-tests")
+
+    setArchiveClassifier 'tests'
+    // ignore second module-info.class from main
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from sourceSets.test.output + sourceSets.main.output
+}
+
+javadoc {
+    dependsOn configurations.javadocs.dependencies.collect{ ':' + project.project(it.path).name + ':compileJava' }
+
+    doFirst {
+        options {
+            classpath += configurations.javadocs.files
+        }
+    }
+}
+
+javadocJar {
+    metaInf {
+        from("$projectDir/../legal/LICENSE")
+        from("$projectDir/../legal/NOTICE")
+    }
+}
+
+sourcesJar {
+    metaInf {
+        from("$projectDir/../legal/LICENSE")
+        from("$projectDir/../legal/NOTICE")
+    }
+}
+
+artifacts {
+    tests testJar
+}
+
+test {
+    dependsOn { testJar }
+
+    systemProperties['junit.jupiter.execution.parallel.enabled'] = 'true'
+
+    doFirst {
+        jvmArgs += [
+            '--add-modules', MODULE_NAME,
+            '--module-path', '../build/dist/maven/poi-metafile-tests' + File.pathSeparator + files(TEST_MODULE_PATH).asPath,
+        ]
+    }
+}
+
+publishing {
+    publications {
+        POI(MavenPublication) {
+            pom {
+                name = 'Apache POI - Metafile'
+                description = 'Apache POI - Java API To Access Microsoft Format Files (WMF and EMF metafiles)'
+            }
+        }
+    }
+}

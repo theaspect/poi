@@ -28,6 +28,7 @@ module org.apache.poi.stress {
     requires transitive org.apache.poi.poi;
     requires org.apache.poi.examples;
     requires static org.apache.poi.scratchpad;
+    requires static org.apache.poi.metafile;
 
     requires org.apache.santuario.xmlsec;
     requires org.bouncycastle.provider;

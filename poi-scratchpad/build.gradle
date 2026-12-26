@@ -34,6 +34,9 @@ sourceSets {
 dependencies {
     api project(':poi')
     api project(path:':poi', configuration: 'archives')
+    // the WMF/EMF classes (org.apache.poi.hwmf/hemf) moved to poi-metafile; api keeps them available to scratchpad users
+    api project(':poi-metafile')
+    api project(path:':poi-metafile', configuration: 'archives')
     api "org.apache.commons:commons-math3:${commonsMathVersion}"
     api "commons-codec:commons-codec:${commonsCodecVersion}"
 
@@ -53,12 +56,12 @@ final Pattern MODULE_REGEX = ~'\\.jar$'
 final List MAIN_MODULE_PATH = sourceSets.main.runtimeClasspath.findAll{ it.path =~ MODULE_REGEX }.collect{ it.parent }.unique()
 final List TEST_MODULE_PATH = sourceSets.test.runtimeClasspath.findAll{ it.path =~ MODULE_REGEX && !(it.path =~ MODULE_NOT_REGEX) }.collect{ it.parent }.unique()
 
-registerModuleInfoCompile(name: 'compileModuleInfo', dependsOn: ['compileJava', ':poi:jar'],
+registerModuleInfoCompile(name: 'compileModuleInfo', dependsOn: ['compileJava', ':poi:jar', ':poi-metafile:jar'],
     src: JPMS_SRC, out: JPMS_OUT, module: MODULE_NAME,
     patch: sourceSets.main.output.classesDirs,
     modulePath: MAIN_MODULE_PATH)
 
-registerModuleInfoCompile(name: 'compileTestModuleInfo', dependsOn: ['compileTestJava', ':poi:jar'],
+registerModuleInfoCompile(name: 'compileTestModuleInfo', dependsOn: ['compileTestJava', ':poi:jar', ':poi-metafile:jar'],
     src: TEST_JPMS_SRC, out: TEST_JPMS_OUT, module: MODULE_NAME,
     patch: sourceSets.main.output.classesDirs + sourceSets.test.output.classesDirs,
     modulePath: TEST_MODULE_PATH)

@@ -227,8 +227,14 @@
         <tr>
           <td>HWMF</td>
           <td>WMF drawings</td>
-          <td><em>poi-scratchpad</em></td>
-          <td>&nbsp;</td>
+          <td><em>poi-metafile</em></td>
+          <td>Included in poi-scratchpad's dependencies</td>
+        </tr>
+        <tr>
+          <td>HEMF</td>
+          <td>EMF and EMF+ drawings</td>
+          <td><em>poi-metafile</em></td>
+          <td>Included in poi-scratchpad's dependencies</td>
         </tr>
         <tr>
           <td><a href="./oxml4j/index.html">OpenXML4J</a></td>
@@ -300,8 +306,14 @@
           <td>poi-version-yyyymmdd.jar</td>
         </tr>
         <tr>
-          <td>poi-scratchpad</td>
+          <td>poi-metafile</td>
           <td><a href="https://search.maven.org/#search|gav|1|g:org.apache.poi AND a:poi">poi</a></td>
+          <td>poi-metafile-version-yyyymmdd.jar</td>
+        </tr>
+        <tr>
+          <td>poi-scratchpad</td>
+          <td><a href="https://search.maven.org/#search|gav|1|g:org.apache.poi AND a:poi">poi</a>,
+              <a href="https://search.maven.org/#search|gav|1|g:org.apache.poi AND a:poi-metafile">poi-metafile</a></td>
           <td>poi-scratchpad-version-yyyymmdd.jar</td>
         </tr>
         <tr>

@@ -95,6 +95,7 @@
                         <Embed-Dependency>
                             poi;inline=true,
                             poi-scratchpad;inline=true,
+                            poi-metafile;inline=true,
                             poi-ooxml;inline=true,
                             poi-ooxml-lite;inline=true,
                             xmlbeans;inline=true,
@@ -148,6 +149,11 @@
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-scratchpad</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-metafile</artifactId>
             <version>${poi.version}</version>
         </dependency>
         <dependency>
