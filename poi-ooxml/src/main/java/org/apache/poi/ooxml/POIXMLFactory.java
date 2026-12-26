@@ -81,6 +81,20 @@ public abstract class POIXMLFactory {
     protected abstract POIXMLRelation getDescriptor(String relationshipType);
 
     /**
+     * Whether {@link POIXMLDocumentPart#read(POIXMLFactory, java.util.Map)} skips the given part: neither
+     * registers it nor follows its relationships. A format overrides this for the parts it doesn't support
+     * yet; the default reads every part.
+     *
+     * @param part the part about to be read
+     * @return true if the part is to be skipped
+     *
+     * @since 6.1.0
+     */
+    protected boolean isSkippedOnRead(PackagePart part) {
+        return false;
+    }
+
+    /**
      * Create a new POIXMLDocumentPart using the supplied descriptor. This method is used when adding new parts
      * to a document, for example, when adding a sheet to a workbook, slide to a presentation, etc.
      *

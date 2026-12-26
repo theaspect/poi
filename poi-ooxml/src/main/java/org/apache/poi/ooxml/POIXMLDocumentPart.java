@@ -42,11 +42,6 @@ import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
 import org.apache.poi.openxml4j.opc.PackagingURIHelper;
 import org.apache.poi.openxml4j.opc.TargetMode;
 import org.apache.poi.util.Internal;
-import org.apache.poi.xddf.usermodel.chart.XDDFChart;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFRelation;
 import org.apache.xmlbeans.XmlException;
 
 /**
@@ -752,8 +747,8 @@ public class POIXMLDocumentPart {
      * {@link #createRelationship(POIXMLRelation, POIXMLFactory, int, boolean)}
      * without naming clashes.
      * If parts with other types are already claiming a name for this relationship
-     * type (eg a {@link XSSFRelation#CHART} using the drawing part namespace
-     * normally used by {@link XSSFRelation#DRAWINGS}), those will be considered
+     * type (eg a spreadsheet chart using the drawing part namespace
+     * normally used by spreadsheet drawings), those will be considered
      * when finding the next spare number.
      *
      * @param descriptor The relationship type to find the part number for
@@ -848,9 +843,7 @@ public class POIXMLDocumentPart {
     protected void read(POIXMLFactory factory, Map<PackagePart, POIXMLDocumentPart> context) throws OpenXML4JException {
         PackagePart pp = getPackagePart();
 
-        if (pp.getContentType().equals(XWPFRelation.GLOSSARY_DOCUMENT.getContentType())) {
-            LOG.atWarn().log("POI does not currently support template.main+xml (glossary) parts.  " +
-                    "Skipping this part for now.");
+        if (factory.isSkippedOnRead(pp)) {
             return;
         }
 
@@ -899,7 +892,7 @@ public class POIXMLDocumentPart {
                             childPart = factory.createDocumentPart(this, p);
                         } catch (POIXMLException e) {
                             if (e.getCause() instanceof XmlException
-                                    && XSSFRelation.CHART.getRelation().equals(rel.getRelationshipType())) {
+                                    && PackageRelationshipTypes.CHART_PART.equals(rel.getRelationshipType())) {
                                 // https://github.com/apache/poi/pull/982
                                 // only allow this skipping event for charts
                                 // we need to be careful about not catching every exception here because
@@ -913,11 +906,7 @@ public class POIXMLDocumentPart {
                             newChildPart = null;
                             newChildRelationship = null;
                         }
-                        //here we are checking if part is embedded and excel then set it to chart class
-                        //so that at the time to writing we can also write updated embedded part
-                        if (this instanceof XDDFChart chart && childPart instanceof XSSFWorkbook workbook) {
-                            chart.setWorkbook(workbook);
-                        }
+                        onChildPartCreated(childPart);
                         childPart.parent = this;
                         // already add child to context, so other children can reference it
                         context.put(p, childPart);
@@ -988,10 +977,35 @@ public class POIXMLDocumentPart {
     }
 
     /**
+     * Fired while this part is read, when the part for one of its relationships has just been created,
+     * before the child part is read itself. A part that keeps a reference to a kind of child part, such as
+     * a chart to its embedded workbook, overrides this.
+     *
+     * @param childPart the child part that was created
+     * @since 6.1.0
+     */
+    protected void onChildPartCreated(POIXMLDocumentPart childPart) {
+
+    }
+
+    /**
+     * Fires {@link #onDocumentRead()} of another part, for a subclass that reads a part on behalf of
+     * another one, eg the child parts of a part that isn't read itself.
+     *
+     * @param part the part which is to be read
+     * @throws IOException if the part can't be read
+     * @since 6.1.0
+     */
+    protected static void invokeOnDocumentRead(POIXMLDocumentPart part) throws IOException {
+        part.onDocumentRead();
+    }
+
+    /**
      * Internal method, do not use!
      *
      * @deprecated This method only exists to allow access to protected {@link POIXMLDocumentPart#onDocumentRead()}
-     * from {@link XWPFDocument} without reflection. It should be removed.
+     * from outside this package without reflection. Subclasses use {@link #invokeOnDocumentRead(POIXMLDocumentPart)}.
+     * It should be removed.
      *
      * @param part the part which is to be read
      * @throws IOException if the part can't be read
@@ -999,7 +1013,7 @@ public class POIXMLDocumentPart {
     @Internal
     @Deprecated
     public static void _invokeOnDocumentRead(POIXMLDocumentPart part) throws IOException {
-        part.onDocumentRead();
+        invokeOnDocumentRead(part);
     }
 
     /**

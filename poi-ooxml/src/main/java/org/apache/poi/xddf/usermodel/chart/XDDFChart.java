@@ -1008,6 +1008,19 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     }
 
     /**
+     * Keeps the embedded workbook read with this chart, so that it can be modified and is
+     * written back when the chart is.
+     *
+     * @since 6.1.0
+     */
+    @Override
+    protected void onChildPartCreated(POIXMLDocumentPart childPart) {
+        if (childPart instanceof XSSFWorkbook workbook) {
+            setWorkbook(workbook);
+        }
+    }
+
+    /**
      * set the relation id of embedded excel relation id into external data
      * relation tag
      *

@@ -121,6 +121,13 @@ public interface PackageRelationshipTypes {
     String STYLE_PART = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles";
 
     /**
+     * Chart type, the same in spreadsheets, documents and presentations.
+     *
+     * @since 6.1.0
+     */
+    String CHART_PART = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart";
+
+    /**
      * External Link to another Document
      */
     String EXTERNAL_LINK_PATH = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLinkPath";

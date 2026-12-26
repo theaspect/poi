@@ -17,13 +17,17 @@
 
 package org.apache.poi.xwpf.usermodel;
 
+import org.apache.logging.log4j.Logger;
+import org.apache.poi.logging.PoiLogManager;
 import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
+import org.apache.poi.openxml4j.opc.PackagePart;
 
 /**
  * Instantiates sub-classes of POIXMLDocumentPart depending on their relationship type
  */
 public final class XWPFFactory extends POIXMLFactory {
+    private static final Logger LOG = PoiLogManager.getLogger(XWPFFactory.class);
     private static final XWPFFactory inst = new XWPFFactory();
 
     public static XWPFFactory getInstance() {
@@ -38,5 +42,20 @@ public final class XWPFFactory extends POIXMLFactory {
     @Override
     protected POIXMLRelation getDescriptor(String relationshipType) {
         return XWPFRelation.getInstance(relationshipType);
+    }
+
+    /**
+     * Skips the glossary part, which isn't supported yet.
+     *
+     * @since 6.1.0
+     */
+    @Override
+    protected boolean isSkippedOnRead(PackagePart part) {
+        if (!XWPFRelation.GLOSSARY_DOCUMENT.getContentType().equals(part.getContentType())) {
+            return false;
+        }
+        LOG.atWarn().log("POI does not currently support template.main+xml (glossary) parts.  " +
+                "Skipping this part for now.");
+        return true;
     }
 }

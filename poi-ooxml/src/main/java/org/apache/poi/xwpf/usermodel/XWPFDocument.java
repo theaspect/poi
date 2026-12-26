@@ -308,9 +308,7 @@ public class XWPFDocument extends POIXMLDocument implements Document, IBody {
                         for (POIXMLDocumentPart gp : p.getRelations()) {
                             // Trigger the onDocumentRead for all the child parts
                             // Otherwise we'll hit issues on Styles, Settings etc on save
-                            // TODO: Refactor this to not need to access protected method
-                            // from other package! Remove the static helper method once fixed!!!
-                            POIXMLDocumentPart._invokeOnDocumentRead(gp);
+                            invokeOnDocumentRead(gp);
                         }
                     }
                 } catch (ClassCastException e) {
