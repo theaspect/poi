@@ -21,6 +21,7 @@ import java.util.Locale;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import javax.xml.stream.XMLStreamReader;
 import javax.xml.xpath.XPathFactory;
 
 import com.microsoft.schemas.compatibility.AlternateContentDocument;
@@ -28,7 +29,6 @@ import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.StringUtil;
-import org.apache.poi.xslf.usermodel.XSLFShape;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlObject;
@@ -47,6 +47,21 @@ public final class XPathHelper {
     private static final String MAC_DML_NS = "http://schemas.microsoft.com/office/mac/drawingml/2008/main";
     private static final QName ALTERNATE_CONTENT_TAG = new QName(MC_NS, "AlternateContent");
     // AlternateContentDocument.AlternateContent.type.getName();
+
+    /**
+     * Internal code - API may change any time!
+     * <p>
+     * Reparses an element extracted from an {@code AlternateContent} block,
+     * see {@link #selectProperty(XmlObject, Class, ReparseFactory, QName[][])}.
+     * Usually a method reference to the {@code Factory.parse} method of the enclosing XmlBeans type.
+     *
+     * @param <T> the parsed type
+     * @since 6.1.0
+     */
+    @Internal
+    public interface ReparseFactory<T extends XmlObject> {
+        T parse(XMLStreamReader reader) throws XmlException;
+    }
 
     private XPathHelper() {}
 
@@ -107,7 +122,7 @@ public final class XPathHelper {
      */
     @SuppressWarnings("unchecked")
     @Internal
-    public static <T extends XmlObject> T selectProperty(XmlObject startObject, Class<T> resultClass, XSLFShape.ReparseFactory<T> factory, QName[]... path)
+    public static <T extends XmlObject> T selectProperty(XmlObject startObject, Class<T> resultClass, ReparseFactory<T> factory, QName[]... path)
             throws XmlException {
         XmlObject xo = startObject;
         try (

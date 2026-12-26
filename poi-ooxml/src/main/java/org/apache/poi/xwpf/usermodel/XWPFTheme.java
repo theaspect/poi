@@ -21,6 +21,7 @@ import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.util.Internal;
+import org.apache.poi.util.Removal;
 import org.apache.poi.xslf.usermodel.XSLFTheme;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlOptions;
@@ -65,9 +66,29 @@ public class XWPFTheme extends POIXMLDocumentPart {
         _theme = CTOfficeStyleSheet.Factory.newInstance();
     }
 
+    /**
+     * Copy the theme of a slideshow into this document.
+     *
+     * @param theme the slideshow theme
+     * @deprecated use {@link #importTheme(CTOfficeStyleSheet)} with {@code theme.getXmlObject()}:
+     *      the overload keeps the Word model free of the slideshow model
+     */
     @SuppressWarnings("WeakerAccess")
+    @Deprecated
+    @Removal(version = "7.0.0")
     public void importTheme(XSLFTheme theme) {
-        _theme = theme.getXmlObject();
+        importTheme(theme.getXmlObject());
+    }
+
+    /**
+     * Use the given theme XML for this document, e.g. the {@link CTOfficeStyleSheet}
+     * of another document's theme part.
+     *
+     * @param theme the theme XML, it is used directly, not copied
+     * @since 6.1.0
+     */
+    public void importTheme(CTOfficeStyleSheet theme) {
+        _theme = theme;
     }
 
     /**

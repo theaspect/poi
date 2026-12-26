@@ -23,7 +23,6 @@ import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
 import javax.xml.namespace.QName;
-import javax.xml.stream.XMLStreamReader;
 
 import com.microsoft.schemas.office.drawing.x2017.decorative.CTDecorative;
 import org.apache.poi.ooxml.util.POIXMLExtensionLists;
@@ -40,6 +39,7 @@ import org.apache.poi.sl.usermodel.Shape;
 import org.apache.poi.sl.usermodel.SimpleShape;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.apache.poi.util.Removal;
 import org.apache.poi.xslf.model.PropertyFetcher;
 import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFFillProperties;
 import org.apache.xmlbeans.XmlCursor;
@@ -74,9 +74,14 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
     private static final QName DECORATIVE =
             new QName("http://schemas.microsoft.com/office/drawing/2017/decorative", "decorative", "adec");
 
+    /**
+     * @deprecated use {@link XPathHelper.ReparseFactory}: the format-neutral
+     *      {@link XPathHelper} no longer refers to the slideshow model
+     */
     @Internal
-    public interface ReparseFactory<T extends XmlObject> {
-        T parse(XMLStreamReader reader) throws XmlException;
+    @Deprecated
+    @Removal(version = "7.0.0")
+    public interface ReparseFactory<T extends XmlObject> extends XPathHelper.ReparseFactory<T> {
     }
 
     static final String DML_NS = NS_DRAWINGML;
