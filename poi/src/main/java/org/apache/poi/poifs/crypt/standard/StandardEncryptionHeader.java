@@ -22,7 +22,6 @@ import static org.apache.poi.poifs.crypt.EncryptionInfo.flagCryptoAPI;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.poi.hssf.record.RecordInputStream;
 import org.apache.poi.poifs.crypt.ChainingMode;
 import org.apache.poi.poifs.crypt.CipherAlgorithm;
 import org.apache.poi.poifs.crypt.CipherProvider;
@@ -32,6 +31,7 @@ import org.apache.poi.util.LittleEndianByteArrayOutputStream;
 import org.apache.poi.util.LittleEndianConsts;
 import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
+import org.apache.poi.util.MarkableInput;
 import org.apache.poi.util.StringUtil;
 
 public class StandardEncryptionHeader extends EncryptionHeader implements EncryptionRecord {
@@ -60,14 +60,14 @@ public class StandardEncryptionHeader extends EncryptionHeader implements Encryp
 
         // CSPName may not always be specified
         // In some cases, the salt value of the EncryptionVerifier is the next chunk of data
-        if (is instanceof RecordInputStream ris) {
-            ris.mark(LittleEndianConsts.INT_SIZE+1);
+        if (is instanceof MarkableInput mi) {
+            mi.mark(LittleEndianConsts.INT_SIZE+1);
         } else {
             ((InputStream)is).mark(LittleEndianConsts.INT_SIZE+1);
         }
         int checkForSalt = is.readInt();
-        if (is instanceof RecordInputStream ris) {
-            ris.reset();
+        if (is instanceof MarkableInput mi) {
+            mi.reset();
         } else {
             ((InputStream)is).reset();
         }

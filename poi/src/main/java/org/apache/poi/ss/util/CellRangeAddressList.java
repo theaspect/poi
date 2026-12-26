@@ -26,7 +26,9 @@ import java.util.function.Supplier;
 import org.apache.poi.common.usermodel.GenericRecord;
 import org.apache.poi.hssf.record.RecordInputStream;
 import org.apache.poi.util.LittleEndianByteArrayOutputStream;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
+import org.apache.poi.util.Removal;
 
 /**
  * Implementation of the cell range address lists,like is described
@@ -56,8 +58,22 @@ public class CellRangeAddressList implements GenericRecord {
     }
     /**
      * @param in the RecordInputstream to read the record from
+     * @deprecated use {@link #CellRangeAddressList(LittleEndianInput)}, which {@code RecordInputStream} implements
      */
+    @Deprecated
+    @Removal(version = "7.0.0")
     public CellRangeAddressList(RecordInputStream in) {
+        this((LittleEndianInput) in);
+    }
+
+    /**
+     * Reads the number of ranges (an unsigned 16-bit value), then each range.
+     *
+     * @param in the input to read the list from
+     * @see CellRangeAddress#CellRangeAddress(LittleEndianInput)
+     * @since 6.1.0
+     */
+    public CellRangeAddressList(LittleEndianInput in) {
         int nItems = in.readUShort();
 
         for (int k = 0; k < nItems; k++) {

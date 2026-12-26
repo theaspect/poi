@@ -33,7 +33,6 @@ import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
-import org.apache.poi.hssf.usermodel.HSSFPictureData;
 import org.apache.poi.util.IOUtils;
 import org.apache.poi.util.LittleEndian;
 import org.apache.poi.util.RecordFormatException;
@@ -385,9 +384,9 @@ public final class EscherMetafileBlip extends EscherBlipRecord {
      */
     public short getSignature() {
         switch (EscherRecordTypes.forTypeID(getRecordId())) {
-            case BLIP_EMF:  return HSSFPictureData.MSOBI_EMF;
-            case BLIP_WMF:  return HSSFPictureData.MSOBI_WMF;
-            case BLIP_PICT: return HSSFPictureData.MSOBI_PICT;
+            case BLIP_EMF:  return MSOBI_EMF;
+            case BLIP_WMF:  return MSOBI_WMF;
+            case BLIP_PICT: return MSOBI_PICT;
         }
         LOGGER.atWarn().log("Unknown metafile: {}", box(getRecordId()));
         return 0;

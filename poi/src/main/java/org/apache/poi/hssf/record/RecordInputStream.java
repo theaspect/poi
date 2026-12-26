@@ -29,6 +29,7 @@ import org.apache.poi.util.Internal;
 import org.apache.poi.util.LittleEndianConsts;
 import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianInputStream;
+import org.apache.poi.util.MarkableInput;
 import org.apache.poi.util.RecordFormatException;
 
 /**
@@ -36,7 +37,7 @@ import org.apache.poi.util.RecordFormatException;
  *
  * Description:  Wraps a stream and provides helper methods for the construction of records.
  */
-public final class RecordInputStream implements LittleEndianInput {
+public final class RecordInputStream implements LittleEndianInput, MarkableInput {
 
     /** Maximum size of a single record (minus the 4 byte header) without a continue*/
     public static final short MAX_RECORD_DATA_SIZE = 8224;
@@ -515,6 +516,7 @@ public final class RecordInputStream implements LittleEndianInput {
      * @see InputStream#mark(int)
      */
     @Internal
+    @Override
     public void mark(int readlimit) {
         if (!(_dataInput instanceof InputStream stream)) {
             throw new IllegalStateException("Cannot use mark for dataInput of type " + _dataInput.getClass() + ", need an InputStream");
@@ -532,6 +534,7 @@ public final class RecordInputStream implements LittleEndianInput {
      * @see InputStream#reset()
      */
     @Internal
+    @Override
     public void reset() throws IOException {
         ((InputStream)_dataInput).reset();
         _currentDataOffset = _markedDataOffset;

@@ -57,6 +57,7 @@ import org.apache.poi.POIDocument;
 import org.apache.poi.ddf.EscherBSERecord;
 import org.apache.poi.ddf.EscherBitmapBlip;
 import org.apache.poi.ddf.EscherBlipRecord;
+import org.apache.poi.ddf.EscherDumpable;
 import org.apache.poi.ddf.EscherMetafileBlip;
 import org.apache.poi.ddf.EscherRecord;
 import org.apache.poi.hpsf.ClassID;
@@ -126,7 +127,7 @@ import org.apache.poi.util.StringUtil;
  * @see HSSFSheet
  */
 @SuppressWarnings("WeakerAccess")
-public final class HSSFWorkbook extends POIDocument implements Workbook {
+public final class HSSFWorkbook extends POIDocument implements Workbook, EscherDumpable {
 
     //arbitrarily selected; may need to increase
     private static final int DEFAULT_MAX_RECORD_LENGTH = 100_000;
@@ -2260,6 +2261,32 @@ public final class HSSFWorkbook extends POIDocument implements Workbook {
             }
         }
         w.flush();
+    }
+
+    /**
+     * Dumps the records of the workbook's drawing group, if it has one.
+     *
+     * @param fat {@code true} to print each record's {@code toString()},
+     *            {@code false} for the shorter {@link EscherRecord#display(PrintWriter, int)}
+     * @param pw where to print; flushed at the end
+     * @see #dumpDrawingGroupRecords(boolean)
+     * @since 6.1.0
+     */
+    @Override
+    public void dumpDrawingRecords(boolean fat, PrintWriter pw) {
+        DrawingGroupRecord r = (DrawingGroupRecord) workbook.findFirstRecordBySid(DrawingGroupRecord.sid);
+        if (r == null) {
+            return;
+        }
+        r.decode();
+        for (EscherRecord escherRecord : r.getEscherRecords()) {
+            if (fat) {
+                pw.println(escherRecord);
+            } else {
+                escherRecord.display(pw, 0);
+            }
+        }
+        pw.flush();
     }
 
     void initDrawings() {

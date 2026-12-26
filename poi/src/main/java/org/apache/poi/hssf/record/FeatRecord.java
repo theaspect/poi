@@ -30,6 +30,7 @@ import org.apache.poi.hssf.record.common.FtrHeader;
 import org.apache.poi.hssf.record.common.SharedFeature;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.GenericRecordUtil;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
 
 import static org.apache.logging.log4j.util.Unbox.box;
@@ -96,7 +97,7 @@ public final class FeatRecord extends StandardRecord {
 
         cellRefs = new CellRangeAddress[cref];
         for(int i=0; i<cellRefs.length; i++) {
-            cellRefs[i] = new CellRangeAddress(in);
+            cellRefs[i] = new CellRangeAddress((LittleEndianInput) in);
         }
 
         switch(isf_sharedFeatureType) {

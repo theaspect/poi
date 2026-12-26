@@ -26,6 +26,7 @@ import org.apache.poi.hssf.record.RecordInputStream;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.GenericRecordJsonWriter;
 import org.apache.poi.util.GenericRecordUtil;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
 
 /**
@@ -57,7 +58,7 @@ public final class FtrHeader implements Duplicatable, GenericRecord {
         recordType = in.readShort();
         grbitFrt   = in.readShort();
 
-        associatedRange = new CellRangeAddress(in);
+        associatedRange = new CellRangeAddress((LittleEndianInput) in);
     }
 
     public String toString() {

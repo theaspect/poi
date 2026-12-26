@@ -33,6 +33,20 @@ public class EscherBlipRecord extends EscherRecord {
     public static final short  RECORD_ID_START    = EscherRecordTypes.BLIP_START.typeID;
     public static final short  RECORD_ID_END      = EscherRecordTypes.BLIP_END.typeID;
 
+    // MSOBI constants: the blip signatures, stored in the record's options, for various formats.
+    /** @since 6.1.0 */
+    public static final short MSOBI_WMF   = 0x2160;
+    /** @since 6.1.0 */
+    public static final short MSOBI_EMF   = 0x3D40;
+    /** @since 6.1.0 */
+    public static final short MSOBI_PICT  = 0x5420;
+    /** @since 6.1.0 */
+    public static final short MSOBI_PNG   = 0x6E00;
+    /** @since 6.1.0 */
+    public static final short MSOBI_JPEG  = 0x46A0;
+    /** @since 6.1.0 */
+    public static final short MSOBI_DIB   = 0x7A80;
+
     private static final int   HEADER_SIZE               = 8;
 
     private byte[] field_pictureData;

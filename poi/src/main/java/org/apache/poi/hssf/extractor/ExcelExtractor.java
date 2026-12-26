@@ -38,6 +38,7 @@ import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.formula.eval.ErrorEval;
 import org.apache.poi.ss.usermodel.HeaderFooter;
 import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
+import org.apache.poi.ss.usermodel.helpers.HeaderFooterText;
 import org.apache.poi.util.StringUtil;
 
 /**
@@ -408,26 +409,13 @@ public class ExcelExtractor implements POIOLE2TextExtractor, org.apache.poi.ss.e
         return text.toString();
     }
 
+    /**
+     * @param hf the header or footer
+     * @return its sections separated by tabs, with a final line break
+     * @see HeaderFooterText#extractText(HeaderFooter)
+     */
     public static String _extractHeaderFooter(HeaderFooter hf) {
-        StringBuilder text = new StringBuilder();
-
-        if(hf.getLeft() != null) {
-            text.append(hf.getLeft());
-        }
-        if(hf.getCenter() != null) {
-            if(text.length() > 0)
-                text.append("\t");
-            text.append(hf.getCenter());
-        }
-        if(hf.getRight() != null) {
-            if(text.length() > 0)
-                text.append("\t");
-            text.append(hf.getRight());
-        }
-        if(text.length() > 0)
-            text.append("\n");
-
-        return text.toString();
+        return HeaderFooterText.extractText(hf);
     }
 
     @Override

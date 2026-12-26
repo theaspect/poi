@@ -343,4 +343,22 @@ public final class HSSFClientAnchor extends HSSFAnchor implements ClientAnchor {
     public void setDx2(int dx2) {
         _escherClientAnchor.setDx2((short)dx2);
     }
+
+    /**
+     * @return 1024: the x coordinates divide a cell's width into 1024 parts
+     * @since 6.1.0
+     */
+    @Override
+    public int getDxUnitsPerCell() {
+        return 1024;
+    }
+
+    /**
+     * @return 256: the y coordinates divide a cell's height into 256 parts
+     * @since 6.1.0
+     */
+    @Override
+    public int getDyUnitsPerCell() {
+        return 256;
+    }
 }

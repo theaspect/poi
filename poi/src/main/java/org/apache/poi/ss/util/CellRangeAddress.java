@@ -18,9 +18,10 @@
 package org.apache.poi.ss.util;
 
 import org.apache.poi.hssf.record.RecordInputStream;
-import org.apache.poi.hssf.record.SelectionRecord;
 import org.apache.poi.ss.formula.SheetNameFormatter;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
+import org.apache.poi.util.Removal;
 
 /**
  * See OOO documentation: excelfileformat.pdf sec 2.5.14 - 'Cell Range Address'
@@ -28,7 +29,7 @@ import org.apache.poi.util.LittleEndianOutput;
  * <p>In the Microsoft documentation, this is also known as a
  *  Ref8U - see page 831 of version 1.0 of the documentation.
  *
- * Note - {@link SelectionRecord} uses the BIFF5 version of this structure
+ * Note - {@link org.apache.poi.hssf.record.SelectionRecord} uses the BIFF5 version of this structure
  */
 public class CellRangeAddress extends CellRangeAddressBase {
     public static final int ENCODED_SIZE = 8;
@@ -57,12 +58,30 @@ public class CellRangeAddress extends CellRangeAddressBase {
         out.writeShort(getLastColumn());
     }
 
+    /**
+     * @param in the record input to read the range from
+     * @deprecated use {@link #CellRangeAddress(LittleEndianInput)}, which {@code RecordInputStream} implements
+     */
+    @Deprecated
+    @Removal(version = "7.0.0")
     public CellRangeAddress(RecordInputStream in) {
+        this((LittleEndianInput) in);
+    }
+
+    /**
+     * Reads a range: first row, last row, first column, last column, each an unsigned 16-bit value.
+     *
+     * @param in the input to read the range from; it must report in {@link LittleEndianInput#available()}
+     *           at least the 8 bytes of the range (for a {@code RecordInputStream}: those left in the current record)
+     * @throws IllegalArgumentException if fewer than 8 bytes are available
+     * @since 6.1.0
+     */
+    public CellRangeAddress(LittleEndianInput in) {
         super(readUShortAndCheck(in), in.readUShort(), in.readUShort(), in.readUShort());
     }
 
-    private static int readUShortAndCheck(RecordInputStream in) {
-        if (in.remaining() < ENCODED_SIZE) {
+    private static int readUShortAndCheck(LittleEndianInput in) {
+        if (in.available() < ENCODED_SIZE) {
             // Ran out of data
             throw new IllegalArgumentException("Ran out of data reading CellRangeAddress");
         }

@@ -292,4 +292,32 @@ public interface ClientAnchor {
      */
     public AnchorType getAnchorType();
 
+    /**
+     * Returns the number of units a cell's width is divided into for the x coordinates
+     * ({@link #getDx1()}, {@link #getDx2()}), or 0 when the x coordinates are absolute offsets in EMUs.
+     * <p>
+     * The binary format (HSSF) divides a cell's width into 1024 parts, whatever the column's width;
+     * the OOXML format (XSSF) measures the offsets in EMUs.
+     *
+     * @return the units per cell width, or 0 for offsets in EMUs
+     * @since 6.1.0
+     */
+    default int getDxUnitsPerCell() {
+        return 0;
+    }
+
+    /**
+     * Returns the number of units a cell's height is divided into for the y coordinates
+     * ({@link #getDy1()}, {@link #getDy2()}), or 0 when the y coordinates are absolute offsets in EMUs.
+     * <p>
+     * The binary format (HSSF) divides a cell's height into 256 parts, whatever the row's height;
+     * the OOXML format (XSSF) measures the offsets in EMUs.
+     *
+     * @return the units per cell height, or 0 for offsets in EMUs
+     * @since 6.1.0
+     */
+    default int getDyUnitsPerCell() {
+        return 0;
+    }
+
 }

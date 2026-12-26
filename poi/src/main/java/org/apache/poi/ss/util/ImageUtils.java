@@ -33,7 +33,6 @@ import javax.imageio.stream.ImageInputStream;
 import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
-import org.apache.poi.hssf.usermodel.HSSFClientAnchor;
 import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.Picture;
 import org.apache.poi.ss.usermodel.PictureData;
@@ -50,9 +49,6 @@ public final class ImageUtils {
     /** the dpi assumed when an image carries no usable resolution metadata */
     private static final int DEFAULT_DPI = 96;
     private static final Logger LOG = PoiLogManager.getLogger(ImageUtils.class);
-
-    private static final int WIDTH_UNITS = 1024;
-    private static final int HEIGHT_UNITS = 256;
 
     private ImageUtils() {}
 
@@ -170,7 +166,6 @@ public final class ImageUtils {
      */
     public static Dimension setPreferredSize(Picture picture, double scaleX, double scaleY) {
         ClientAnchor anchor = picture.getClientAnchor();
-        boolean isHSSF = (anchor instanceof HSSFClientAnchor);
         PictureData data = picture.getPictureData();
         Sheet sheet = picture.getSheet();
 
@@ -196,10 +191,10 @@ public final class ImageUtils {
             ? imgSize.getHeight() : anchorSize.getHeight()/EMU_PER_PIXEL * scaleY;
 
         scaleCell(scaledWidth, anchor.getCol1(), anchor.getDx1(), anchor::setCol2, anchor::setDx2,
-             isHSSF ? WIDTH_UNITS : 0, sheet::getColumnWidthInPixels);
+             anchor.getDxUnitsPerCell(), sheet::getColumnWidthInPixels);
 
         scaleCell(scaledHeight, anchor.getRow1(), anchor.getDy1(), anchor::setRow2, anchor::setDy2,
-                  isHSSF ? HEIGHT_UNITS : 0, (row) -> getRowHeightInPixels(sheet, row));
+                  anchor.getDyUnitsPerCell(), (row) -> getRowHeightInPixels(sheet, row));
 
         return new Dimension(
             MathUtil.safeDoubleToInt(Math.round(scaledWidth*EMU_PER_PIXEL)),
@@ -215,7 +210,6 @@ public final class ImageUtils {
      */
     public static Dimension getDimensionFromAnchor(Picture picture) {
         ClientAnchor anchor = picture.getClientAnchor();
-        boolean isHSSF = (anchor instanceof HSSFClientAnchor);
         Sheet sheet = picture.getSheet();
 
         // default to image size (in pixel), if the anchor is only specified for Col1/Row1
@@ -231,10 +225,10 @@ public final class ImageUtils {
         }
 
         int w = getDimFromCell(imgSize == null ? 0 : imgSize.getWidth(), anchor.getCol1(), anchor.getDx1(), anchor.getCol2(), anchor.getDx2(),
-            isHSSF ? WIDTH_UNITS : 0, sheet::getColumnWidthInPixels);
+            anchor.getDxUnitsPerCell(), sheet::getColumnWidthInPixels);
 
         int h = getDimFromCell(imgSize == null ? 0 : imgSize.getHeight(), anchor.getRow1(), anchor.getDy1(), anchor.getRow2(), anchor.getDy2(),
-                               isHSSF ? HEIGHT_UNITS : 0, (row) -> getRowHeightInPixels(sheet, row));
+                               anchor.getDyUnitsPerCell(), (row) -> getRowHeightInPixels(sheet, row));
 
         return new Dimension(w, h);
     }
@@ -249,13 +243,11 @@ public final class ImageUtils {
      * @since 6.0.0
      */
     public static Dimension getDimensionFromAnchor(ClientAnchor anchor, Sheet sheet) {
-        boolean isHSSF = (anchor instanceof HSSFClientAnchor);
-
         int w = getDimFromCell(0, anchor.getCol1(), anchor.getDx1(), anchor.getCol2(), anchor.getDx2(),
-                isHSSF ? WIDTH_UNITS : 0, sheet::getColumnWidthInPixels);
+                anchor.getDxUnitsPerCell(), sheet::getColumnWidthInPixels);
 
         int h = getDimFromCell(0, anchor.getRow1(), anchor.getDy1(), anchor.getRow2(), anchor.getDy2(),
-                isHSSF ? HEIGHT_UNITS : 0, (row) -> getRowHeightInPixels(sheet, row));
+                anchor.getDyUnitsPerCell(), (row) -> getRowHeightInPixels(sheet, row));
 
         return new Dimension(w, h);
     }

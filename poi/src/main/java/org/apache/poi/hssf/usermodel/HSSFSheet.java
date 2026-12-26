@@ -30,6 +30,7 @@ import java.util.TreeSet;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
 import org.apache.logging.log4j.message.SimpleMessage;
+import org.apache.poi.ddf.EscherDumpable;
 import org.apache.poi.ddf.EscherRecord;
 import org.apache.poi.hssf.model.DrawingManager2;
 import org.apache.poi.hssf.model.HSSFFormulaParser;
@@ -95,7 +96,7 @@ import static org.apache.logging.log4j.util.Unbox.box;
 /**
  * High level representation of a worksheet.
  */
-public final class HSSFSheet implements Sheet {
+public final class HSSFSheet implements Sheet, EscherDumpable {
     private static final Logger LOGGER = PoiLogManager.getLogger(HSSFSheet.class);
 
     /**
@@ -2178,6 +2179,7 @@ public final class HSSFSheet implements Sheet {
      * Aggregates the drawing records and dumps the escher record hierarchy
      * to the standard output.
      */
+    @Override
     public void dumpDrawingRecords(boolean fat, PrintWriter pw) {
         _sheet.aggregateDrawingRecords(_book.getDrawingManager(), false);
 

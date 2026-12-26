@@ -307,7 +307,7 @@ public final class HyperlinkRecord extends StandardRecord {
 
 
     public HyperlinkRecord(RecordInputStream in) {
-        _range = new CellRangeAddress(in);
+        _range = new CellRangeAddress((LittleEndianInput) in);
 
         _guid = new ClassID(in);
 

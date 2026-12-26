@@ -29,6 +29,7 @@ import org.apache.poi.ss.formula.ptg.Ptg;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.util.BitField;
 import org.apache.poi.util.GenericRecordUtil;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
 import org.apache.poi.util.StringUtil;
 
@@ -166,7 +167,7 @@ public final class DVRecord extends StandardRecord {
         _formula2 = Formula.read(field_size_sec_formula, in);
 
         // read cell range address list with all affected ranges
-        _regions = new CellRangeAddressList(in);
+        _regions = new CellRangeAddressList((LittleEndianInput) in);
     }
 
     /**

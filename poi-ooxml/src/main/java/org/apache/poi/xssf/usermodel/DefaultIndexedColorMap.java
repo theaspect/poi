@@ -16,10 +16,11 @@
 ==================================================================== */
 package org.apache.poi.xssf.usermodel;
 
-import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.DefaultPaletteColor;
 
 /**
  * Uses the legacy colors defined in HSSF for index lookups
+ * (the shared table {@link DefaultPaletteColor})
  */
 public class DefaultIndexedColorMap implements IndexedColorMap {
 
@@ -32,9 +33,9 @@ public class DefaultIndexedColorMap implements IndexedColorMap {
      * @return RGB bytes from HSSF default color by index
      */
     public static byte[] getDefaultRGB(int index) {
-        HSSFColor hssfColor = HSSFColor.getIndexHash().get(index);
-        if (hssfColor == null) return null;
-        short[] rgbShort = hssfColor.getTriplet();
+        DefaultPaletteColor color = DefaultPaletteColor.getByIndex(index);
+        if (color == null) return null;
+        short[] rgbShort = color.getTriplet();
         return new byte[] {(byte) rgbShort[0], (byte) rgbShort[1], (byte) rgbShort[2]};
     }
 

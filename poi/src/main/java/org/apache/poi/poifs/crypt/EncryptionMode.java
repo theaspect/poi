@@ -19,7 +19,6 @@ package org.apache.poi.poifs.crypt;
 
 import java.util.function.Supplier;
 
-import org.apache.poi.hssf.record.crypto.Biff8EncryptionKey;
 import org.apache.poi.poifs.crypt.agile.AgileEncryptionInfoBuilder;
 import org.apache.poi.poifs.crypt.binaryrc4.BinaryRC4EncryptionInfoBuilder;
 import org.apache.poi.poifs.crypt.cryptoapi.CryptoAPIEncryptionInfoBuilder;
@@ -30,7 +29,7 @@ import org.apache.poi.poifs.crypt.xor.XOREncryptionInfoBuilder;
  * Office supports various encryption modes.
  * The encryption is either based on the whole container ({@link #agile}, {@link #standard} or {@link #binaryRC4})
  * or record based ({@link #cryptoAPI}). The record based encryption can't be accessed directly, but will be
- * invoked by using the {@link Biff8EncryptionKey#setCurrentUserPassword(String)} before saving the document.
+ * invoked by using the {@link org.apache.poi.hssf.record.crypto.Biff8EncryptionKey#setCurrentUserPassword(String)} before saving the document.
  */
 public enum EncryptionMode {
     /* @see <a href="http://msdn.microsoft.com/en-us/library/dd907466(v=office.12).aspx">2.3.6 Office Binary Document RC4 Encryption</a> */

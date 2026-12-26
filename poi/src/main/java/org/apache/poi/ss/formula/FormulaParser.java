@@ -24,8 +24,6 @@ import java.util.regex.Pattern;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
-import org.apache.poi.hssf.usermodel.HSSFFormulaEvaluator;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.formula.constant.ErrorConstant;
 import org.apache.poi.ss.formula.atp.AnalysisToolPak;
@@ -150,9 +148,9 @@ public final class FormulaParser {
      *  parse results.
      * This class is recommended only for single threaded use.
      *
-     * If you have a {@link HSSFWorkbook}, and not a
+     * If you have a {@link org.apache.poi.hssf.usermodel.HSSFWorkbook}, and not a
      *  {@link Workbook}, then use the convenience method on
-     *  {@link HSSFFormulaEvaluator}
+     *  {@link org.apache.poi.hssf.usermodel.HSSFFormulaEvaluator}
      */
     private FormulaParser(String formula, FormulaParsingWorkbook book, int sheetIndex, int rowIndex) {
         _formulaString = formula;

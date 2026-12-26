@@ -26,7 +26,7 @@ import java.util.Spliterator;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.DefaultPaletteColor;
 import org.apache.poi.ss.usermodel.SimpleShape;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.util.Beta;
@@ -994,7 +994,7 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
                 CTSRgbColor clr = fill.isSetSrgbClr() ? fill.getSrgbClr() : fill.addNewSrgbClr();
                 clr.setVal(xlsColor.getRgb());
             } else if (xlsColor.isSetIndexed()) {
-                HSSFColor indexed = HSSFColor.getIndexHash().get(Math.toIntExact(xlsColor.getIndexed()));
+                DefaultPaletteColor indexed = DefaultPaletteColor.getByIndex(Math.toIntExact(xlsColor.getIndexed()));
                 if (indexed != null) {
                     byte[] rgb = new byte[3];
                     rgb[0] = (byte) indexed.getTriplet()[0];

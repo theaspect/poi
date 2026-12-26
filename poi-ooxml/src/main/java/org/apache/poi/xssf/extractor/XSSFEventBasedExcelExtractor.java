@@ -438,7 +438,7 @@ public class XSSFEventBasedExcelExtractor
          * they are appended in XSSFExcelExtractor.
          *
          * @see XSSFExcelExtractor#getText()
-         * @see org.apache.poi.hssf.extractor.ExcelExtractor#_extractHeaderFooter(HeaderFooter)
+         * @see org.apache.poi.ss.usermodel.helpers.HeaderFooterText#extractText(HeaderFooter)
          */
         void appendHeaderText(StringBuilder buffer) {
             appendHeaderFooterText(buffer, "firstHeader");
@@ -451,7 +451,7 @@ public class XSSFEventBasedExcelExtractor
          * they are appended in XSSFExcelExtractor.
          *
          * @see XSSFExcelExtractor#getText()
-         * @see org.apache.poi.hssf.extractor.ExcelExtractor#_extractHeaderFooter(HeaderFooter)
+         * @see org.apache.poi.ss.usermodel.helpers.HeaderFooterText#extractText(HeaderFooter)
          */
         void appendFooterText(StringBuilder buffer) {
             // append the text for each footer type in the same order

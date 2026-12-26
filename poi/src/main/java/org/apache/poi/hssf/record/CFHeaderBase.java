@@ -24,6 +24,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.ss.util.CellRangeUtil;
 import org.apache.poi.util.GenericRecordUtil;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
 
 /**
@@ -59,8 +60,8 @@ public abstract class CFHeaderBase extends StandardRecord {
     protected void read(RecordInputStream in) {
         field_1_numcf = in.readShort();
         field_2_need_recalculation_and_id = in.readShort();
-        field_3_enclosing_cell_range = new CellRangeAddress(in);
-        field_4_cell_ranges = new CellRangeAddressList(in);
+        field_3_enclosing_cell_range = new CellRangeAddress((LittleEndianInput) in);
+        field_4_cell_ranges = new CellRangeAddressList((LittleEndianInput) in);
     }
 
     public int getNumberOfConditionalFormats() {

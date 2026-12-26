@@ -29,13 +29,13 @@ import org.apache.poi.ss.usermodel.Workbook;
  */
 public class HSSFPictureData implements PictureData
 {
-    // MSOBI constants for various formats.
-    public static final short MSOBI_WMF   = 0x2160;
-    public static final short MSOBI_EMF   = 0x3D40;
-    public static final short MSOBI_PICT  = 0x5420;
-    public static final short MSOBI_PNG   = 0x6E00;
-    public static final short MSOBI_JPEG  = 0x46A0;
-    public static final short MSOBI_DIB   = 0x7A80;
+    // MSOBI constants for various formats, defined in EscherBlipRecord.
+    public static final short MSOBI_WMF   = EscherBlipRecord.MSOBI_WMF;
+    public static final short MSOBI_EMF   = EscherBlipRecord.MSOBI_EMF;
+    public static final short MSOBI_PICT  = EscherBlipRecord.MSOBI_PICT;
+    public static final short MSOBI_PNG   = EscherBlipRecord.MSOBI_PNG;
+    public static final short MSOBI_JPEG  = EscherBlipRecord.MSOBI_JPEG;
+    public static final short MSOBI_DIB   = EscherBlipRecord.MSOBI_DIB;
     // Mask of the bits in the options used to store the image format.
     public static final short FORMAT_MASK = (short) 0xFFF0;
 

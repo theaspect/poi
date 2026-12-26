@@ -18,7 +18,7 @@ package org.apache.poi.ss.format;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
-import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.DefaultPaletteColor;
 import org.apache.poi.util.CodepointsUtil;
 import org.apache.poi.util.LocaleUtil;
 
@@ -111,7 +111,7 @@ public class CellFormatPart {
                 String.CASE_INSENSITIVE_ORDER);
 
         // Retain compatibility with original implementation
-        for (HSSFColor.HSSFColorPredefined color : HSSFColor.HSSFColorPredefined.values()) {
+        for (DefaultPaletteColor color : DefaultPaletteColor.values()) {
             String name = color.name();
             short[] rgb = color.getTriplet();
             Color c = new Color(rgb[0], rgb[1], rgb[2]);

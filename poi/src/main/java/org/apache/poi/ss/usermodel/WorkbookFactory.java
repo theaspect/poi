@@ -30,14 +30,13 @@ import java.util.ServiceLoader;
 
 import org.apache.poi.EmptyFileException;
 import org.apache.poi.EncryptedDocumentException;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.poifs.filesystem.DirectoryNode;
 import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 
 /**
  * Factory for creating the appropriate kind of Workbook
- *  (be it {@link HSSFWorkbook} or XSSFWorkbook),
+ *  (be it {@link org.apache.poi.hssf.usermodel.HSSFWorkbook} or XSSFWorkbook),
  *  by auto-detecting from the supplied input.
  */
 public final class WorkbookFactory {

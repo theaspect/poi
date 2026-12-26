@@ -24,10 +24,10 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.Charset;
 
-import org.apache.poi.hssf.usermodel.HSSFSheet;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.poifs.filesystem.POIFSFileSystem;
+import org.apache.poi.ddf.EscherDumpable;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 
 /**
  * Dump out the aggregated escher records
@@ -39,17 +39,20 @@ public final class DrawingDump {
     public static void main( String[] args ) throws IOException {
         try (OutputStreamWriter osw = new OutputStreamWriter(System.out, Charset.defaultCharset());
             PrintWriter pw = new PrintWriter(osw);
-            POIFSFileSystem fs = new POIFSFileSystem(new File(args[0]));
-            HSSFWorkbook wb = new HSSFWorkbook(fs)) {
+            Workbook wb = WorkbookFactory.create(new File(args[0]), null, true)) {
+
+            if (!(wb instanceof EscherDumpable)) {
+                throw new IllegalArgumentException("Not a binary Excel workbook (.xls): " + args[0]);
+            }
 
             pw.println( "Drawing group:" );
-            wb.dumpDrawingGroupRecords(true);
+            ((EscherDumpable) wb).dumpDrawingRecords(true, pw);
 
             int i = 1;
             for (Sheet sheet : wb)
             {
                 pw.println( "Sheet " + i + "(" + sheet.getSheetName() + "):" );
-                ((HSSFSheet) sheet).dumpDrawingRecords(true, pw);
+                ((EscherDumpable) sheet).dumpDrawingRecords(true, pw);
             }
         }
     }

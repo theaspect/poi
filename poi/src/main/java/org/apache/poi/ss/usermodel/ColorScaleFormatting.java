@@ -19,8 +19,6 @@
 
 package org.apache.poi.ss.usermodel;
 
-import org.apache.poi.hssf.record.cf.Threshold;
-
 /**
  * High level representation for the Color Scale / Colour Scale /
  *  Color Gradient Formatting component of Conditional Formatting settings
@@ -35,7 +33,7 @@ public interface ColorScaleFormatting {
      * Sets the number of control points to use to map
      *  the colours. Should normally be 2 or 3.
      * <p>After updating, you need to ensure that the
-     *  {@link Threshold} count and Color count match
+     *  {@link org.apache.poi.hssf.record.cf.Threshold} count and Color count match
      */
     void setNumControlPoints(int num);
 

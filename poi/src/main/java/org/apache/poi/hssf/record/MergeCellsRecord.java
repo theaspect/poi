@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.util.GenericRecordUtil;
+import org.apache.poi.util.LittleEndianInput;
 import org.apache.poi.util.LittleEndianOutput;
 
 /**
@@ -60,7 +61,7 @@ public final class MergeCellsRecord extends StandardRecord {
         int nRegions = in.readUShort();
         CellRangeAddress[] cras = new CellRangeAddress[nRegions];
         for (int i = 0; i < nRegions; i++) {
-            cras[i] = new CellRangeAddress(in);
+            cras[i] = new CellRangeAddress((LittleEndianInput) in);
         }
         _numberOfRegions = nRegions;
         _startIndex = 0;

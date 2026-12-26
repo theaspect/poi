@@ -17,7 +17,6 @@
 
 package org.apache.poi.ss.util;
 
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.SpreadsheetVersion;
 
 import org.apache.poi.ss.usermodel.BorderExtent;
@@ -46,7 +45,7 @@ import java.util.Set;
  * This class requires the full spreadsheet to be in memory, so
  * <code>SXSSFWorkbook</code> Spreadsheets are not
  * supported. The same PropertyTemplate can, however, be applied to both
- * {@link HSSFWorkbook} and <code>XSSFWorkbook</code>
+ * {@link org.apache.poi.hssf.usermodel.HSSFWorkbook} and <code>XSSFWorkbook</code>
  * objects if necessary. Portions of the border that fall outside the max range
  * of the {@link Workbook} sheet are ignored.
  * </p>
